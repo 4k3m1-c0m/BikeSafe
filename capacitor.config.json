@@ -1,0 +1,7 @@
+
+{
+  "appId": "br.com.bikesafe.ciclovia",
+  "appName": "BikeSafe Ciclovia",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
