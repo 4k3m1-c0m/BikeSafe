@@ -1,3 +1,4 @@
+
 name: BikeSafe - Gerar APK Android
 
 on:
@@ -8,6 +9,12 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
+    # Disponibilizar as credenciais do Supabase durante a compilação
+    env:
+      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
     steps:
       - name: Baixar projeto
         uses: actions/checkout@v4
@@ -19,12 +26,21 @@ jobs:
           cache: npm
 
       - name: Instalar dependências
-        run: npm install
+        run: npm ci
 
-      - name: Criar arquivo de ambiente
+      - name: Verificar variáveis do Supabase
         run: |
-          echo "VITE_SUPABASE_URL=${{ secrets.VITE_SUPABASE_URL }}" >> .env
-          echo "VITE_SUPABASE_ANON_KEY=${{ secrets.VITE_SUPABASE_ANON_KEY }}" >> .env
+          if [ -z "$VITE_SUPABASE_URL" ]; then
+            echo "Erro: VITE_SUPABASE_URL não configurada."
+            exit 1
+          fi
+
+          if [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
+            echo "Erro: VITE_SUPABASE_ANON_KEY não configurada."
+            exit 1
+          fi
+
+          echo "Variáveis do Supabase configuradas."
 
       - name: Gerar versão web
         run: npm run build
@@ -40,6 +56,7 @@ jobs:
           if [ ! -d android ]; then
             npx cap add android
           fi
+
           npx cap sync android
 
       - name: Gerar APK
